@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceEye | ₹ Transaction Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b0f1a; color: white; }
+        .glass-card { background: rgba(22, 30, 48, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+        .tab-active { color: #38bdf8; border-bottom: 2px solid #38bdf8; }
+        .currency-symbol { font-family: Arial, sans-serif; } /* Ensures best rendering of ₹ */
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-2xl font-bold">Transaction Report</h1>
+                <p class="text-slate-400 text-sm">Real-time daily, monthly, and yearly insights.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                 <span class="text-xs text-slate-500 font-mono">2026-01-13</span>
+                 <div class="bg-indigo-600 p-2.5 rounded-xl cursor-pointer hover:scale-105 transition shadow-lg shadow-indigo-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="glass-card p-6 rounded-2xl">
+                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Today's Spend</p>
+                <h2 class="text-3xl font-bold mt-2"><span class="currency-symbol">₹</span>2,450</h2>
+                <span class="text-green-400 text-xs font-medium">↑ 5% vs avg</span>
+            </div>
+            <div class="glass-card p-6 rounded-2xl">
+                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Monthly Spend</p>
+                <h2 class="text-3xl font-bold mt-2"><span class="currency-symbol">₹</span>48,200</h2>
+                <span class="text-blue-400 text-xs font-medium">Budget: ₹60,000</span>
+            </div>
+            <div class="glass-card p-6 rounded-2xl border-b-4 border-indigo-500">
+                <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Yearly Outflow</p>
+                <h2 class="text-3xl font-bold mt-2"><span class="currency-symbol">₹</span>5,12,000</h2>
+                <span class="text-slate-500 text-xs font-medium">Overall tracking enabled</span>
+            </div>
+        </div>
+
+        <div class="glass-card p-6 rounded-2xl mb-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                <h3 class="font-bold text-lg">Expense Visualization</h3>
+                <div class="bg-slate-900/50 p-1 rounded-lg flex gap-1 text-xs text-slate-400">
+                    <button class="bg-slate-800 text-white px-4 py-1.5 rounded-md shadow-sm">Daily</button>
+                    <button class="hover:text-white px-4 py-1.5">Monthly</button>
+                    <button class="hover:text-white px-4 py-1.5">Yearly</button>
+                </div>
+            </div>
+            <div class="h-[250px] w-full">
+                <canvas id="transactionChart"></canvas>
+            </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-800 flex justify-between items-center">
+                <h3 class="font-bold">Latest Transactions</h3>
+                <div class="flex gap-2">
+                    <button class="bg-slate-800 px-3 py-1 rounded text-xs">Filter</button>
+                    <button class="bg-indigo-600/10 text-indigo-400 px-3 py-1 rounded text-xs">Export</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-800/30 text-slate-500 text-[10px] uppercase font-bold tracking-widest">
+                        <tr>
+                            <th class="px-6 py-4">Merchant</th>
+                            <th class="px-6 py-4">Category</th>
+                            <th class="px-6 py-4">Status</th>
+                            <th class="px-6 py-4 text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr class="hover:bg-white/[0.02] transition">
+                            <td class="px-6 py-5 flex items-center gap-3 font-medium">
+                                <div class="w-10 h-10 bg-orange-500/10 text-orange-500 rounded-xl flex items-center justify-center">Sw</div>
+                                Swiggy Order
+                            </td>
+                            <td class="px-6 py-5 text-sm text-slate-400">Food</td>
+                            <td class="px-6 py-5"><span class="px-2 py-1 rounded-full bg-green-500/10 text-green-500 text-[10px]">Success</span></td>
+                            <td class="px-6 py-5 text-right font-bold text-slate-200">-₹640.00</td>
+                        </tr>
+                        <tr class="hover:bg-white/[0.02] transition">
+                            <td class="px-6 py-5 flex items-center gap-3 font-medium">
+                                <div class="w-10 h-10 bg-blue-500/10 text-blue-500 rounded-xl flex items-center justify-center">Zi</div>
+                                Zudio Fashion
+                            </td>
+                            <td class="px-6 py-5 text-sm text-slate-400">Shopping</td>
+                            <td class="px-6 py-5"><span class="px-2 py-1 rounded-full bg-green-500/10 text-green-500 text-[10px]">Success</span></td>
+                            <td class="px-6 py-5 text-right font-bold text-slate-200">-₹1,850.00</td>
+                        </tr>
+                        <tr class="hover:bg-white/[0.02] transition">
+                            <td class="px-6 py-5 flex items-center gap-3 font-medium">
+                                <div class="w-10 h-10 bg-green-500/10 text-green-500 rounded-xl flex items-center justify-center">Py</div>
+                                UPI Receive
+                            </td>
+                            <td class="px-6 py-5 text-sm text-slate-400">Transfer</td>
+                            <td class="px-6 py-5"><span class="px-2 py-1 rounded-full bg-blue-500/10 text-blue-500 text-[10px]">Received</span></td>
+                            <td class="px-6 py-5 text-right font-bold text-green-400">+₹500.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('transactionChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(56, 189, 248, 0.3)');
+        gradient.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan 07', 'Jan 08', 'Jan 09', 'Jan 10', 'Jan 11', 'Jan 12', 'Jan 13'],
+                datasets: [{
+                    data: [1200, 2100, 800, 3500, 2900, 1400, 2450],
+                    borderColor: '#38bdf8',
+                    backgroundColor: gradient,
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#38bdf8',
+                    pointBorderColor: '#0b0f1a',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 10 } } },
+                    y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#64748b', font: { size: 10 } } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
